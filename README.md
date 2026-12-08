@@ -1,63 +1,93 @@
-# Módulo 2: Gestión de Carga Académica
+# Sistema de Gestión de Carga Académica y Sílabos Docentes
 
-Implementación aislada del módulo de asignación y validación de horarios. Las entidades `Sede`, `Curso`, `Docente` y `DisponibilidadDocente` son solo soporte FK/lectura para la carga; no se incluyen CRUD ni pantallas de otros módulos.
+Proyecto del curso IS303 – Open Source Software (UPC), para apoyar la programación académica de docentes que dictan clases en distintas sedes.
 
 ## Estructura
 
 ```text
-backend/src/main/java/pe/edu/grupo4/
-  base/entity/                 # soporte relacional mínimo
-  base/repository/             # consultas de soporte
-  carga/{controller,service,repository,entity,dto,mapper}
-  shared/exception/            # errores REST normalizados
-frontend/src/app/
-  core/{interceptors,models,services}
-  features/carga-academica/    # componente aislado del módulo 2
+backend/
+  pom.xml
+  src/main/java/pe/edu/grupo4/
+    Aplicacion.java
+    base/{entity,repository}/
+    carga/{controller,dto,entity,mapper,repository,service}/
+    shared/{controller,exception}/
+  src/main/resources/
+    application.yml
+    schema.sql
+    data.sql
+frontend/
+  src/app/{core,features}/
 ```
 
-## Backend
+La estructura se completará progresivamente. Los módulos de consultas,
+reportes, reemplazos e implementación de sílabos quedan a cargo de sus
+responsables, según `PENDIENTES.md`.
 
-Requiere Java 17+, Maven 3.9+ y PostgreSQL 15+ (opcional; H2 se usa por defecto).
+## Requisitos
+
+- Java 25 (LTS)
+- Maven 3.9 o superior
+- Para producción: PostgreSQL 15 o compatible
+- Para ejecutar el frontend: Node.js 20.11+ y npm
+
+## Ejecutar backend en desarrollo
+
+Desde PowerShell, ejecuta desde la carpeta `backend`:
 
 ```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-H2 usa `jdbc:h2:mem:carga_academica`; consola en `http://localhost:8080/h2-console`. Swagger UI está en `http://localhost:8080/swagger-ui.html`.
+Por defecto se activa el perfil `dev` con H2 en memoria
+(`jdbc:h2:mem:carga_academica`). La consola H2 se habilita en
+`http://localhost:8080/h2-console`; Swagger UI está en
+`http://localhost:8080/swagger-ui.html`.
 
-Para PostgreSQL crea la base `carga_academica`, aplica `src/main/resources/schema.sql` y luego `data.sql`, define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, y arranca con:
+## Ejecutar con PostgreSQL
+
+Configura `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` en el entorno. En Windows
+PowerShell, por ejemplo:
 
 ```powershell
-mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+$env:DB_URL = "jdbc:postgresql://localhost:5432/carga_academica"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "tu-clave-local"
+mvn spring-boot:run "-Dspring-boot.run.profiles=prod"
 ```
 
-### Endpoints
+El perfil `prod` valida el esquema existente y no crea ni modifica tablas
+automáticamente. En una instalación nueva, prepara el esquema con
+`src/main/resources/schema.sql` antes de iniciar la aplicación.
+
+## Endpoints disponibles
 
 | Método | Ruta | Uso |
 |---|---|---|
-| GET | `/api/v1/cargas-academicas?ciclo=&sedeId=&docenteId=` | Lista y filtra cargas activas |
+| GET | `/api/v1/cargas-academicas?ciclo=&sedeId=&docenteId=` | Consulta cargas |
 | GET | `/api/v1/cargas-academicas/{id}` | Consulta una carga |
 | POST | `/api/v1/cargas-academicas` | Registra una carga |
-| PUT | `/api/v1/cargas-academicas/{id}` | Edita y revalida la carga |
-| DELETE | `/api/v1/cargas-academicas/{id}` | Anula conservando el registro |
-| GET | `/api/v1/catalogos` | Opciones de solo lectura para el formulario |
+| PUT | `/api/v1/cargas-academicas/{id}` | Edita una carga |
+| DELETE | `/api/v1/cargas-academicas/{id}` | Anula una carga |
+| GET | `/api/v1/catalogos` | Opciones para el formulario |
 
-Los conflictos horarios, traslado, disponibilidad, especialidad y tope devuelven 409. Errores de datos inválidos devuelven 400 y recursos no encontrados devuelven 404. El formato de error es `{timestamp,status,error,message,path}`.
+Los errores de negocio devuelven una respuesta uniforme con timestamp, estado,
+error, mensaje y ruta.
 
-Validaciones: intersección estricta de intervalos dentro del mismo ciclo y día; mínimo 60 minutos entre sedes distintas; disponibilidad que cubre todo el bloque para sede/día; coincidencia de especialidad; suma de duración de bloques activos frente al máximo semanal.
+## Pruebas y cobertura
 
-### Pruebas y cobertura
+Ejecuta estos comandos desde `backend/`:
 
 ```powershell
+mvn test
 mvn clean verify
 ```
 
-JaCoCo genera `target/site/jacoco/index.html` y verifica cobertura de líneas >=95% para `pe.edu.grupo4.carga.service`. La suite verificada contiene 17 pruebas unitarias de servicio, 5 pruebas MockMvc y una prueba de integración H2. En la ejecución actual, el paquete de servicios registra 12/12 líneas cubiertas; la integración también valida los catálogos semilla y el conflicto por duplicación. Las pruebas MVC cubren 200, 201, 400, 404 y 409.
+JaCoCo genera el reporte en `target/site/jacoco/index.html` y verifica una
+cobertura de líneas mínima de 95% para `pe.edu.grupo4.carga.service`.
 
 ## Frontend
-
-Requiere Node.js 20.11+ y npm.
 
 ```powershell
 cd frontend
@@ -65,6 +95,20 @@ npm install
 npm start
 ```
 
-La API base se configura en `src/environments/environment.ts`. Ejecutar pruebas Angular con `npm test -- --watch=false`; generar reporte con `npm run test:coverage`.
+La URL base de la API se configura en `src/environments/environment.ts`.
 
-Las asignaciones de UI, interceptor de errores, modelos y servicio de este módulo están bajo `src/app/features/carga-academica/` y `src/app/core/`.
+## Flujo de trabajo del equipo
+
+- Cada integrante trabaja en su rama `feature/<usuario>`; para Johan se mantiene
+  `feature/jojanms`.
+- Enviar Pull Requests a la rama de integración acordada por el equipo.
+- Mantener cada PR enfocado en una tarea, incluir pruebas y describir cómo
+  validar el cambio.
+- Revisar y aprobar los PR antes de integrarlos. No subir credenciales ni datos
+  personales reales.
+
+## Supuestos
+
+- H2 se utiliza para desarrollo y pruebas; PostgreSQL se configura mediante el
+  perfil `prod`.
+- La raíz de Maven es `backend/`.
