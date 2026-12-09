@@ -7,7 +7,7 @@ import { CargaAcademica, Catalogos, Disponibilidad, ReemplazoContingencia, Silab
 import { LoadingService } from './core/services/loading.service';
 import { NotificationService } from './core/services/notification.service';
 
-type Modulo = 'disponibilidad' | 'nueva' | 'consultar' | 'reemplazos' | 'silabos';
+type Modulo = 'inicio' | 'disponibilidad' | 'nueva' | 'consultar' | 'reemplazos' | 'silabos';
 
 @Component({
   selector: 'app-root',
@@ -35,46 +35,102 @@ type Modulo = 'disponibilidad' | 'nueva' | 'consultar' | 'reemplazos' | 'silabos
       <aside class="app-sidebar">
         <div class="sidebar-brand">
           <img src="/assets/logo.jpg" alt="Logo UPC">
-          <div><strong>UPC</strong><span>Gestión académica</span></div>
+          <div><strong>MI UPC</strong><span>Gestión académica</span></div>
         </div>
-        <p class="sidebar-context">Panel de coordinación</p>
         <nav class="sidebar-nav" aria-label="Navegación principal">
-          <span class="nav-group">DOCENTES</span>
-          <button type="button" class="nav-link" [class.active]="tab==='disponibilidad'" (click)="navigate('disponibilidad')">
-            <span class="nav-index">01</span><span>Disponibilidad</span>
+          <button type="button" class="nav-link" [class.active]="tab==='inicio'" (click)="navigate('inicio')">
+            <span class="nav-icon">⌂</span><span>Inicio</span>
           </button>
-          <span class="nav-group">CARGA ACADÉMICA</span>
+          <span class="nav-group">PROGRAMACIÓN</span>
+          <button type="button" class="nav-link" [class.active]="tab==='disponibilidad'" (click)="navigate('disponibilidad')">
+            <span class="nav-icon">◷</span><span>Disponibilidad</span>
+          </button>
           <button type="button" class="nav-link" [class.active]="tab==='nueva'" (click)="navigate('nueva')">
-            <span class="nav-index">02</span><span>Nueva asignación</span>
+            <span class="nav-icon">＋</span><span>Nueva asignación</span>
           </button>
           <button type="button" class="nav-link" [class.active]="tab==='consultar'" (click)="navigate('consultar')">
-            <span class="nav-index">03</span><span>Consultar cargas</span>
+            <span class="nav-icon">▤</span><span>Cargas académicas</span>
           </button>
           <span class="nav-group">SEGUIMIENTO</span>
           <button type="button" class="nav-link" [class.active]="tab==='reemplazos'" (click)="navigate('reemplazos')">
-            <span class="nav-index">04</span><span>Reemplazos</span>
+            <span class="nav-icon">⇄</span><span>Reemplazos</span>
           </button>
           <button type="button" class="nav-link" [class.active]="tab==='silabos'" (click)="navigate('silabos')">
-            <span class="nav-index">05</span><span>Sílabos</span>
+            <span class="nav-icon">▧</span><span>Sílabos</span>
           </button>
         </nav>
         <div class="sidebar-footer">
-          <span>Periodo académico</span>
+          <span>PERIODO ACADÉMICO</span>
           <strong>2026-2</strong>
         </div>
       </aside>
 
       <div class="main-panel">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">PORTAL DE COORDINACIÓN DOCENTE</p>
-            <h1>{{pageTitle}}</h1>
-            <p class="page-description">{{pageDescription}}</p>
+        <header class="portal-topbar">
+          <div class="portal-links">
+            <span class="portal-brand-label">Portal académico</span>
+            <span class="portal-divider"></span>
+            <span>Gestión de carga docente</span>
           </div>
-          <div class="topbar-period"><span class="status-dot"></span> Ciclo 2026-2</div>
+          <div class="portal-user"><span>Coordinación académica</span><span class="user-avatar">CA</span></div>
         </header>
 
         <main class="main-content">
+          <section *ngIf="tab==='inicio'" class="dashboard">
+            <div class="hero-banner">
+              <div class="hero-copy">
+                <span class="hero-kicker">CICLO ACADÉMICO 2026-2</span>
+                <h1>Tu planificación empieza aquí</h1>
+                <p>Organiza la carga docente y revisa que cada clase tenga disponibilidad y especialidad compatibles.</p>
+                <button type="button" class="hero-action" (click)="navigate('nueva')">Crear asignación <span>›</span></button>
+              </div>
+              <div class="hero-art" aria-hidden="true">
+                <div class="hero-orbit"></div><div class="hero-card">UPC<span>2026-2</span></div><div class="hero-spark">✦</div>
+              </div>
+            </div>
+
+            <div class="welcome-row">
+              <span class="welcome-sun" aria-hidden="true">☀</span>
+              <div><h2>¡Hola, coordinación académica!</h2><p>Resumen del periodo: {{cargas.length}} cargas activas y {{silabosPendientes}} sílabos pendientes de revisión.</p></div>
+              <span class="welcome-cycle">Periodo vigente <strong>2026-2</strong></span>
+            </div>
+
+            <div class="dashboard-grid">
+              <article class="dashboard-card">
+                <div class="dashboard-card-heading"><div><h3>Mis cargas</h3><span>{{cargas.length}} asignaciones activas</span></div><span class="dashboard-icon">▤</span></div>
+                <button type="button" class="view-link" (click)="navigate('consultar')">Ver cargas <span>›</span></button>
+              </article>
+              <article class="dashboard-card">
+                <div class="dashboard-card-heading"><div><h3>Disponibilidad docente</h3><span>{{disponibilidades.length}} bloques registrados</span></div><span class="dashboard-icon">◷</span></div>
+                <button type="button" class="view-link" (click)="navigate('disponibilidad')">Gestionar horarios <span>›</span></button>
+              </article>
+              <article class="dashboard-card">
+                <div class="dashboard-card-heading"><div><h3>Situación académica</h3><span>{{silabosPendientes}} sílabos requieren revisión</span></div><span class="dashboard-icon">☷</span></div>
+                <button type="button" class="view-link" (click)="navigate('silabos')">Revisar sílabos <span>›</span></button>
+              </article>
+              <article class="dashboard-card">
+                <div class="dashboard-card-heading"><div><h3>Contingencias</h3><span>{{reemplazosPendientes}} reemplazos por confirmar</span></div><span class="dashboard-icon">⇄</span></div>
+                <button type="button" class="view-link" (click)="navigate('reemplazos')">Ver reemplazos <span>›</span></button>
+              </article>
+              <article class="dashboard-card quick-access-card">
+                <div class="dashboard-card-heading"><div><h3>Accesos directos</h3><span>Ir rápidamente a una tarea</span></div><span class="dashboard-icon">☆</span></div>
+                <div class="quick-actions">
+                  <button type="button" (click)="navigate('nueva')"><span>＋</span>Nueva carga</button>
+                  <button type="button" (click)="navigate('consultar')"><span>⌕</span>Consultar</button>
+                  <button type="button" (click)="navigate('silabos')"><span>▧</span>Sílabos</button>
+                </div>
+              </article>
+              <article class="dashboard-card">
+                <div class="dashboard-card-heading"><div><h3>Planificación semanal</h3><span>Consulta los horarios asignados a docentes</span></div><span class="dashboard-icon">▦</span></div>
+                <button type="button" class="view-link" (click)="navigate('consultar')">Ver horarios <span>›</span></button>
+              </article>
+            </div>
+          </section>
+
+          <header *ngIf="tab!=='inicio'" class="page-heading">
+            <div><p class="eyebrow">PORTAL ACADÉMICO · CICLO 2026-2</p><h1>{{pageTitle}}</h1><p class="page-description">{{pageDescription}}</p></div>
+          </header>
+
           <section *ngIf="tab==='disponibilidad'" class="card module-card">
             <div class="module-intro">
               <h2>Disponibilidad docente</h2>
@@ -200,7 +256,7 @@ export class AppComponent implements OnInit {
   private readonly api = inject(CargaAcademicaService);
   protected readonly loading = inject(LoadingService);
   protected readonly notifications = inject(NotificationService);
-  tab: Modulo = 'nueva';
+  tab: Modulo = 'inicio';
   catalogos?: Catalogos;
   cargas: CargaAcademica[] = [];
   disponibilidades: Disponibilidad[] = [];
@@ -219,6 +275,7 @@ export class AppComponent implements OnInit {
 
   get pageTitle(): string {
     const titles: Record<Modulo, string> = {
+      inicio: 'Inicio',
       disponibilidad: 'Disponibilidad docente',
       nueva: 'Nueva asignación de carga',
       consultar: 'Consulta de cargas académicas',
@@ -230,6 +287,7 @@ export class AppComponent implements OnInit {
 
   get pageDescription(): string {
     const descriptions: Record<Modulo, string> = {
+      inicio: 'Resumen y accesos rápidos para el periodo académico vigente.',
       disponibilidad: 'Configura los horarios en que cada docente puede dictar clases.',
       nueva: 'Programa cursos con docentes disponibles y especialidades compatibles.',
       consultar: 'Busca, revisa y actualiza las cargas académicas registradas.',
@@ -237,6 +295,14 @@ export class AppComponent implements OnInit {
       silabos: 'Revisa entregas, comunica observaciones y aprueba sílabos.'
     };
     return descriptions[this.tab];
+  }
+
+  get silabosPendientes(): number {
+    return this.silabos.filter(s => s.estadoAprobacion !== 'APROBADO').length;
+  }
+
+  get reemplazosPendientes(): number {
+    return this.reemplazos.filter(r => r.estado === 'REGISTRADO').length;
   }
 
   get docentesReemplazo() {
