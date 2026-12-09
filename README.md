@@ -1,127 +1,168 @@
-# Sistema de Gestión de Carga Académica y Sílabos Docentes
+# Sistema de gestión de carga académica y sílabos docentes
 
-Proyecto del curso IS303 – Open Source Software (UPC), para apoyar la programación académica de docentes que dictan clases en distintas sedes.
+Aplicación web para apoyar la programación académica de docentes que dictan
+clases en distintas sedes. El repositorio contiene un frontend Angular y una
+API REST desarrollada con Spring Boot.
 
-## Estructura
+## Estado actual
 
-```text
-backend/
-  pom.xml
-  src/main/java/pe/edu/grupo4/
-    Aplicacion.java
-    base/{entity,repository}/
-    carga/{controller,dto,entity,mapper,repository,service}/
-    reportes/{controller,dto,service}/
-    silabo/{controller,dto,entity,repository,service}/
-    shared/{controller,exception}/
-  src/main/resources/
-    application.yml
-    schema.sql
-    data.sql
-frontend/
-  src/app/{core,features}/
-```
+La funcionalidad implementada permite consultar, registrar, editar y anular
+cargas académicas, además de consultar los catálogos que alimentan el
+formulario. La API valida la especialidad del docente, su disponibilidad, los
+cruces de horario, el tiempo de traslado entre sedes y el máximo de horas
+semanales. También incluye consultas de sílabos, gestión de reemplazos y un
+reporte agregado de cursos y horas por ciclo, sede y docente.
 
-La estructura se completará progresivamente. Los módulos de consultas,
-reportes, reemplazos e implementación de sílabos quedan a cargo de sus
-responsables, según `PENDIENTES.md`.
+Las interfaces de referencia de las historias de usuario y los diagramas del
+sistema están en [`docs/`](./docs/).
+
+## Tecnologías
+
+| Componente | Tecnología |
+|---|---|
+| Frontend | Angular 22, TypeScript, RxJS |
+| Backend | Java 25, Spring Boot 3.5 |
+| Persistencia | Spring Data JPA; H2 en desarrollo y PostgreSQL en producción |
+| Contrato de API | REST sobre HTTP, con JSON |
 
 ## Requisitos
 
-- Java 25 (LTS)
-- Maven 3.9 o superior
-- Para producción: PostgreSQL 15 o compatible
-- Para ejecutar el frontend: Node.js 20.11+ y npm
+- Java 25.
+- Maven 3.9 o posterior.
+- Node.js compatible con Angular 22: `^22.22.3`, `^24.15.0` o `>=26.0.0`.
+- npm, incluido con Node.js.
+- PostgreSQL 15 o compatible, solo si se ejecuta con el perfil `prod`.
+- Chrome o un navegador Chromium compatible para ejecutar las pruebas del
+  frontend con Karma.
 
-## Ejecutar backend en desarrollo
+## Inicio rápido
 
-Desde PowerShell, ejecuta desde la carpeta `backend`:
+Inicia el backend en una terminal, desde la raíz del repositorio:
 
 ```powershell
 cd backend
 mvn spring-boot:run
 ```
 
-Por defecto se activa el perfil `dev` con H2 en memoria
-(`jdbc:h2:mem:carga_academica`). La consola H2 se habilita en
-`http://localhost:8080/h2-console`; Swagger UI está en
-`http://localhost:8080/swagger-ui.html`.
+El perfil `dev` se activa por defecto y utiliza H2 en memoria con datos de
+desarrollo. La API queda disponible en `http://localhost:8080`. La consola de
+H2 está en `http://localhost:8080/h2-console` (usuario `sa`, sin contraseña).
+La interfaz de Swagger está en `http://localhost:8080/swagger-ui.html`.
+
+En una segunda terminal, inicia el frontend:
+
+```powershell
+cd frontend
+npm ci
+npm start
+```
+
+La aplicación web estará en `http://localhost:4200`. La URL base de la API se
+configura en [`frontend/src/environments/environment.ts`](./frontend/src/environments/environment.ts).
 
 ## Ejecutar con PostgreSQL
 
-Configura `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` en el entorno. En Windows
-PowerShell, por ejemplo:
+1. Crea una base de datos PostgreSQL y prepara sus tablas usando
+   [`backend/src/main/resources/schema.sql`](./backend/src/main/resources/schema.sql).
+2. Configura las variables de entorno y activa el perfil `prod`:
 
 ```powershell
 $env:DB_URL = "jdbc:postgresql://localhost:5432/carga_academica"
 $env:DB_USERNAME = "postgres"
 $env:DB_PASSWORD = "tu-clave-local"
+cd backend
 mvn spring-boot:run "-Dspring-boot.run.profiles=prod"
 ```
 
-El perfil `prod` valida el esquema existente y no crea ni modifica tablas
-automáticamente. En una instalación nueva, prepara el esquema con
-`src/main/resources/schema.sql` antes de iniciar la aplicación.
+El perfil `prod` valida el esquema al iniciar y no crea ni modifica tablas
+automáticamente. Mantén las credenciales fuera del repositorio.
 
-## Endpoints disponibles
+## API disponible
 
-| Método | Ruta | Uso |
+La API usa el prefijo `/api/v1`.
+
+| Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/v1/cargas-academicas?ciclo=&sedeId=&docenteId=` | Consulta cargas |
-| GET | `/api/v1/cargas-academicas/{id}` | Consulta una carga |
-| POST | `/api/v1/cargas-academicas` | Registra una carga |
-| PUT | `/api/v1/cargas-academicas/{id}` | Edita una carga |
-| DELETE | `/api/v1/cargas-academicas/{id}` | Anula una carga |
-| GET | `/api/v1/catalogos` | Opciones para el formulario |
-| GET | `/api/v1/reportes/carga-academica?ciclo=&sedeId=&docenteId=` | Resumen de cursos y horas semanales por ciclo, sede y docente |
-| GET | `/api/v1/silabos?ciclo=&estado=` | Consulta de estado y observaciones de sílabos |
+| `GET` | `/cargas-academicas?ciclo=&sedeId=&docenteId=` | Lista cargas con filtros opcionales |
+| `GET` | `/cargas-academicas/{id}` | Obtiene una carga |
+| `POST` | `/cargas-academicas` | Registra una carga |
+| `PUT` | `/cargas-academicas/{id}` | Actualiza una carga |
+| `DELETE` | `/cargas-academicas/{id}` | Anula una carga |
+| `GET` | `/catalogos` | Obtiene docentes, cursos, sedes y ciclos |
+| `GET` | `/disponibilidades?docenteId=` | Lista disponibilidad docente |
+| `POST` | `/disponibilidades` | Registra un bloque de disponibilidad |
+| `DELETE` | `/disponibilidades/{id}` | Elimina disponibilidad |
+| `GET` | `/reemplazos` | Lista contingencias y reemplazos |
+| `POST` | `/reemplazos` | Registra un reemplazo docente |
+| `PUT` | `/reemplazos/{id}/confirmar` | Confirma un reemplazo |
+| `GET` | `/silabos?ciclo=&estado=` | Lista sílabos con filtros |
+| `POST` | `/silabos` | Registra un sílabo |
+| `PUT` | `/silabos/{id}/estado` | Cambia el estado de aprobación |
+| `GET` | `/reportes/carga-academica?ciclo=&sedeId=&docenteId=` | Resume cursos y horas semanales por ciclo, sede y docente |
 
-Los errores de negocio devuelven una respuesta uniforme con timestamp, estado,
-error, mensaje y ruta.
+Las operaciones de escritura validan los datos de entrada y las reglas de
+negocio. Los errores se devuelven en un formato uniforme.
 
-El reporte agrupa las cargas activas por ciclo, sede y docente e informa la
-cantidad de cursos y la suma de horas semanales. Los filtros son opcionales y
-se pueden combinar.
+El reporte considera cargas activas. Los filtros de ciclo, sede y docente son
+opcionales y se pueden combinar.
 
-La consulta de sílabos permite filtrar por ciclo y por estado (`PENDIENTE`,
-`OBSERVADO` o `APROBADO`). La respuesta incluye curso, docente, observaciones y
-fecha de actualización. El esquema de producción también debe prepararse con
-la tabla `silabos` definida en `src/main/resources/schema.sql`.
+## Pruebas
 
-## Pruebas y cobertura
-
-Ejecuta estos comandos desde `backend/`:
+Ejecuta las pruebas del backend desde `backend/`:
 
 ```powershell
 mvn test
 mvn clean verify
 ```
 
-JaCoCo genera el reporte en `target/site/jacoco/index.html` y verifica una
-cobertura de líneas mínima de 95% para `pe.edu.grupo4.carga.service`.
+`mvn clean verify` genera el reporte de JaCoCo en
+`backend/target/site/jacoco/index.html` y verifica una cobertura de líneas
+mínima de 95 % para `pe.edu.grupo4.carga.service`.
 
-## Frontend
+Ejecuta las pruebas del frontend desde `frontend/`:
 
 ```powershell
-cd frontend
-npm install
-npm start
+npm test -- --watch=false
 ```
 
-La URL base de la API se configura en `src/environments/environment.ts`.
+Karma ejecuta las pruebas en modo headless; asegúrate de tener disponible
+Chrome o configura un navegador Chromium compatible.
 
-## Flujo de trabajo del equipo
+## Estructura del repositorio
 
-- Cada integrante trabaja en su rama `feature/<usuario>`; para Johan se mantiene
-  `feature/jojanms`.
-- Enviar Pull Requests a la rama de integración acordada por el equipo.
-- Mantener cada PR enfocado en una tarea, incluir pruebas y describir cómo
-  validar el cambio.
-- Revisar y aprobar los PR antes de integrarlos. No subir credenciales ni datos
-  personales reales.
+```text
+backend/
+  src/main/java/pe/edu/grupo4/
+    base/       # Entidades y repositorios compartidos
+    carga/      # Controladores, DTO, servicios y persistencia de cargas
+    reportes/   # Consultas agregadas de carga académica
+    shared/     # Catálogos y manejo compartido de errores
+  src/main/resources/
+    application.yml
+    schema.sql
+    data.sql
+frontend/
+  src/app/
+    core/       # Modelos, servicios e interceptores
+    features/   # Funcionalidades de la interfaz, incluido el módulo de reportes
+docs/
+  arch/         # Definición y diagrama de arquitectura
+  bd/           # Diagrama de base de datos
+  hus/          # Historias de usuario de referencia
+```
 
-## Supuestos
+## Documentación
 
-- H2 se utiliza para desarrollo y pruebas; PostgreSQL se configura mediante el
-  perfil `prod`.
-- La raíz de Maven es `backend/`.
+- [Definición de arquitectura](./docs/arch/Definicion-arch.md)
+- [Diagrama de arquitectura](./docs/arch/diagrama-arch.png)
+- [Modelo de base de datos](./docs/bd/modelado-base-datos.png)
+
+### Historias de usuario de referencia
+
+Historias de usuario:
+[H01: disponibilidad](./docs/hus/H01-Gestion-disponibilidad.png),
+[H02: nueva asignación](./docs/hus/H02-Nueva-asignacion-carga.png),
+[H03: consulta de cargas](./docs/hus/H03-Consulta-filtrado-cargas-academicas.png),
+[H04: edición y anulación](./docs/hus/H04-Edicion-y-anulacion-carga-academica.png),
+[H05: reemplazos docentes](./docs/hus/H05-Contingencias-reemplazos-docentes.png),
+[H06: sílabos](./docs/hus/H06-Gestion-y-aprobacion-silabos.png).
