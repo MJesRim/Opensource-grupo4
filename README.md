@@ -11,6 +11,8 @@ backend/
     Aplicacion.java
     base/{entity,repository}/
     carga/{controller,dto,entity,mapper,repository,service}/
+    reportes/{controller,dto,service}/
+    silabo/{controller,dto,entity,repository,service}/
     shared/{controller,exception}/
   src/main/resources/
     application.yml
@@ -71,9 +73,20 @@ automáticamente. En una instalación nueva, prepara el esquema con
 | PUT | `/api/v1/cargas-academicas/{id}` | Edita una carga |
 | DELETE | `/api/v1/cargas-academicas/{id}` | Anula una carga |
 | GET | `/api/v1/catalogos` | Opciones para el formulario |
+| GET | `/api/v1/reportes/carga-academica?ciclo=&sedeId=&docenteId=` | Resumen de cursos y horas semanales por ciclo, sede y docente |
+| GET | `/api/v1/silabos?ciclo=&estado=` | Consulta de estado y observaciones de sílabos |
 
 Los errores de negocio devuelven una respuesta uniforme con timestamp, estado,
 error, mensaje y ruta.
+
+El reporte agrupa las cargas activas por ciclo, sede y docente e informa la
+cantidad de cursos y la suma de horas semanales. Los filtros son opcionales y
+se pueden combinar.
+
+La consulta de sílabos permite filtrar por ciclo y por estado (`PENDIENTE`,
+`OBSERVADO` o `APROBADO`). La respuesta incluye curso, docente, observaciones y
+fecha de actualización. El esquema de producción también debe prepararse con
+la tabla `silabos` definida en `src/main/resources/schema.sql`.
 
 ## Pruebas y cobertura
 
