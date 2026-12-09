@@ -88,6 +88,15 @@ La API usa el prefijo `/api/v1`.
 | `PUT` | `/cargas-academicas/{id}` | Actualiza una carga |
 | `DELETE` | `/cargas-academicas/{id}` | Anula una carga |
 | `GET` | `/catalogos` | Obtiene docentes, cursos, sedes y ciclos |
+| `GET` | `/disponibilidades?docenteId=` | Lista disponibilidad docente |
+| `POST` | `/disponibilidades` | Registra un bloque de disponibilidad |
+| `DELETE` | `/disponibilidades/{id}` | Elimina disponibilidad |
+| `GET` | `/reemplazos` | Lista contingencias y reemplazos |
+| `POST` | `/reemplazos` | Registra un reemplazo docente |
+| `PUT` | `/reemplazos/{id}/confirmar` | Confirma un reemplazo |
+| `GET` | `/silabos?ciclo=&estado=` | Lista sílabos con filtros |
+| `POST` | `/silabos` | Registra un sílabo |
+| `PUT` | `/silabos/{id}/estado` | Cambia el estado de aprobación |
 
 Las operaciones de escritura validan los datos de entrada y las reglas de
 negocio. Los errores se devuelven en un formato uniforme.
