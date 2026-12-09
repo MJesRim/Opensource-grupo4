@@ -45,6 +45,21 @@ respalde las interfaces y ajusta el modelo si es necesario.
 Consulta la definición y el diagrama de [`docs/arch`](./docs/arch/) para
 entender el flujo y la relación entre el frontend y el backend del repositorio.
 
+## Escenarios y métricas de prueba
+
+ID	Escenario de prueba	Resultado esperado
+CP-01	Registrar una carga con docente disponible, perfil compatible y horario sin conflictos.	La carga se registra correctamente.
+CP-02	Registrar una carga que se cruce con otra asignación del docente.	El sistema rechaza la operación e informa el conflicto.
+CP-03	Asignar clases en sedes diferentes con menos de 60 minutos de traslado.	El sistema rechaza la asignación.
+CP-04	Asignar un curso a un docente que no cuenta con la especialidad requerida.	El sistema rechaza la operación.
+CP-05	Superar el límite de horas semanales permitido.	El sistema impide guardar la carga.
+CP-06	Consultar cargas por ciclo, sede o docente.	El sistema muestra los registros correspondientes a los filtros seleccionados.
+CP-07	Editar una carga académica con datos válidos.	El sistema actualiza la información y vuelve a aplicar las reglas de validación.
+CP-08	Enviar una solicitud con información incompleta o inválida.	El sistema devuelve un error controlado.
+CP-09	Ejecutar pruebas automatizadas sobre los servicios principales.	Las pruebas verifican los casos válidos y los casos de error definidos.
+
+Para evaluar la calidad de la solución se consideran la cantidad de escenarios ejecutados, la cantidad de escenarios aprobados y fallidos, el porcentaje de pruebas aprobadas y la cobertura de código obtenida. El proyecto establece como meta alcanzar una cobertura superior al 95 %, la cual debe sustentarse mediante el reporte generado por la herramienta de pruebas utilizada.
+
 ## Calidad y diseño
 
 - Sigue los patrones existentes y revisa el código antes de agregar nuevas
